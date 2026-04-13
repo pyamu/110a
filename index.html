@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>carnot cycle explorer :)</title>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #fff0f5;
+  color: #1a1a1a;
+  padding: 24px 16px 60px;
+}
+h1 {
+  font-family: 'Courier Prime', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.tagline { font-size: 13px; color: #888; margin-bottom: 24px; }
+
+.box {
+  background: #fff;
+  border: 2px solid #1a1a1a;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.box-title {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #888;
+  margin-bottom: 12px;
+}
+
+.sliders { display: flex; flex-wrap: wrap; gap: 20px; }
+.slider-group { display: flex; flex-direction: column; gap: 6px; }
+.slider-group label { font-size: 13px; font-weight: 700; }
+.slider-row { display: flex; align-items: center; gap: 10px; }
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  border: 1.5px solid #1a1a1a;
+  outline: none;
+  cursor: pointer;
+  width: 150px;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 2px solid #1a1a1a;
+  background: #fff;
+  cursor: pointer;
+}
+#TH { background: #ffd6d6; }
+#TC { background: #d6eeff; }
+#GA { background: #f5d6ff; }
+.sval {
+  font-family: 'Courier Prime', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 52px;
+}
+#TH-v { color: #c0392b; }
+#TC-v { color: #2471a3; }
+#GA-v { color: #7d3c98; }
+
+.axes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+.ax-btn {
+  font-family: 'Courier Prime', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 10px;
+  border: 2px solid #1a1a1a;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
+  line-height: 1.3;
+}
+.ax-btn:hover { background: #fff0f5; }
+.ax-btn.active { background: #ffb6c1; border-color: #1a1a1a; }
+.ax-name { display: block; font-size: 15px; }
+.ax-desc { display: block; font-size: 10px; color: #888; font-family: 'Nunito', sans-serif; font-weight: 600; margin-top: 1px; }
+.ax-btn.active .ax-desc { color: #555; }
+
+.chart-layout { display: grid; grid-template-columns: 1fr 260px; gap: 16px; }
+@media (max-width: 720px) { .chart-layout { grid-template-columns: 1fr; } }
+
+.chart-title-line {
+  font-family: 'Courier Prime', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.chart-sub { font-size: 12px; color: #888; margin-bottom: 12px; }
+.chart-wrap { position: relative; height: 380px; }
+
+.sidebar { display: flex; flex-direction: column; gap: 12px; }
+
+.stat-box {
+  background: #fff;
+  border: 2px solid #1a1a1a;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.stat-label { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+.stat-num {
+  font-family: 'Courier Prime', monospace;
+  font-size: 22px;
+  font-weight: 700;
+}
+.stat-formula { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+.process-list { display: flex; flex-direction: column; gap: 10px; }
+.proc {
+  border-left: 4px solid #ddd;
+  padding: 8px 10px;
+  border-radius: 0 8px 8px 0;
+  background: #fafafa;
+}
+.proc-header { font-size: 12px; font-weight: 800; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+.proc-num {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  background: #1a1a1a;
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.proc-body { font-size: 11px; color: #555; line-height: 1.5; }
+.proc-eq { font-family: 'Courier Prime', monospace; font-size: 11px; color: #777; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+
+.info-box {
+  background: #fff9fb;
+  border: 2px solid #ffb6c1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #444;
+}
+.info-box strong { color: #1a1a1a; }
+
+.warn-box {
+  background: #fff3cd;
+  border: 2px solid #f0a500;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7a5200;
+  display: none;
+  margin-bottom: 12px;
+}
+.warn-box.show { display: block; }
+
+.footer { text-align: center; font-size: 11px; color: #bbb; margin-top: 32px; font-family: 'Courier Prime', monospace; }
+</style>
+</head>
+<body>
+
+<h1>carnot cycle explorer :)</h1>
+<p class="tagline">the most efficient heat engine possible. adjust temps, pick a diagram.</p>
+
+<div class="box">
+  <div class="box-title">temperatures + fluid</div>
+  <div class="sliders">
+    <div class="slider-group">
+      <label style="color:#c0392b">T&#x2095; — hot reservoir</label>
+      <div class="slider-row">
+        <input type="range" id="TH" min="320" max="1400" value="800" step="10">
+        <span class="sval" id="TH-v">800 K</span>
+      </div>
+    </div>
+    <div class="slider-group">
+      <label style="color:#2471a3">T&#x1D04; — cold reservoir</label>
+      <div class="slider-row">
+        <input type="range" id="TC" min="100" max="600" value="300" step="10">
+        <span class="sval" id="TC-v">300 K</span>
+      </div>
+    </div>
+    <div class="slider-group">
+      <label style="color:#7d3c98">&#947; — heat capacity ratio</label>
+      <div class="slider-row">
+        <input type="range" id="GA" min="1.1" max="1.7" value="1.4" step="0.05">
+        <span class="sval" id="GA-v">1.40</span>
+      </div>
+      <div style="font-size:11px;color:#aaa">monatomic=1.67 &nbsp; diatomic=1.40 &nbsp; polyatomic≈1.13</div>
+    </div>
+  </div>
+</div>
+
+<div class="box">
+  <div class="box-title">diagram type — pick one!</div>
+  <div class="axes-grid" id="axes-grid"></div>
+</div>
+
+<div id="warn" class="warn-box">T&#x2095; must be greater than T&#x1D04;! please fix the sliders above.</div>
+
+<div class="chart-layout">
+  <div class="box">
+    <div class="chart-title-line" id="chart-title">P–V diagram</div>
+    <div class="chart-sub" id="chart-sub">pressure vs. volume — net work = enclosed area</div>
+    <div class="chart-wrap">
+      <canvas id="mainChart" role="img" aria-label="Carnot cycle diagram">Carnot cycle thermodynamic diagram.</canvas>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="stat-box">
+      <div class="stat-label">efficiency &#951;</div>
+      <div class="stat-num" id="s-eta" style="color:#c0392b">—</div>
+      <div class="stat-formula">&#951; = 1 &#8722; T&#x1D04; / T&#x2095;</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">COP heat pump</div>
+      <div class="stat-num" id="s-cop" style="color:#2471a3">—</div>
+      <div class="stat-formula">T&#x2095; / (T&#x2095; &#8722; T&#x1D04;)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">COP refrigerator</div>
+      <div class="stat-num" id="s-copr" style="color:#7d3c98">—</div>
+      <div class="stat-formula">T&#x1D04; / (T&#x2095; &#8722; T&#x1D04;)</div>
+    </div>
+
+    <div class="box" style="padding:14px 16px; margin-bottom:0;">
+      <div class="box-title" style="margin-bottom:10px">the 4 processes</div>
+      <div class="process-list">
+        <div class="proc" style="border-color:#e74c3c;">
+          <div class="proc-header"><span class="proc-num">1→2</span> <span style="color:#c0392b">isothermal expansion</span></div>
+          <div class="proc-body">Gas expands at constant temperature T&#x2095;. Heat Q&#x2095; flows <em>in</em> from the hot reservoir. The gas does work on the surroundings.</div>
+          <span class="proc-eq">T = T&#x2095; = const &nbsp;&#916;U = 0 &nbsp;Q = W</span>
+        </div>
+        <div class="proc" style="border-color:#27ae60;">
+          <div class="proc-header"><span class="proc-num">2→3</span> <span style="color:#1e8449">isentropic expansion</span></div>
+          <div class="proc-body">Gas expands with no heat exchange (adiabatic + reversible). Temperature drops from T&#x2095; to T&#x1D04;. Entropy stays constant.</div>
+          <span class="proc-eq">Q = 0 &nbsp;&#916;S = 0 &nbsp;PV&#x02B3; = const</span>
+        </div>
+        <div class="proc" style="border-color:#2980b9;">
+          <div class="proc-header"><span class="proc-num">3→4</span> <span style="color:#2471a3">isothermal compression</span></div>
+          <div class="proc-body">Gas is compressed at constant temperature T&#x1D04;. Heat Q&#x1D04; is rejected <em>out</em> to the cold reservoir. Work is done on the gas.</div>
+          <span class="proc-eq">T = T&#x1D04; = const &nbsp;&#916;U = 0 &nbsp;Q = &#8722;W</span>
+        </div>
+        <div class="proc" style="border-color:#8e44ad;">
+          <div class="proc-header"><span class="proc-num">4→1</span> <span style="color:#7d3c98">isentropic compression</span></div>
+          <div class="proc-body">Gas is compressed with no heat exchange. Temperature rises from T&#x1D04; back to T&#x2095;. Returns to initial state.</div>
+          <span class="proc-eq">Q = 0 &nbsp;&#916;S = 0 &nbsp;PV&#x02B3; = const</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box" id="axis-info">
+      <strong>P–V diagram:</strong> The classic view. Pressure on y-axis, volume on x-axis. The area enclosed by the loop equals the net work output per cycle. Isotherms are hyperbolas (PV = nRT). Adiabats are steeper curves (PV&#x02B3; = const).
+    </div>
+  </div>
+</div>
+
+<div class="footer">made with thermodynamics + love &nbsp;|&nbsp; carnot (1824)</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const AXES = [
+  { id:'PV', name:'P–V', desc:'pressure-volume', title:'P–V diagram', sub:'pressure vs. volume — net work = enclosed area', xl:'Volume V (m³)', yl:'Pressure P (Pa)', info:'<strong>P–V diagram:</strong> The classic view. The area enclosed by the loop equals the net work output per cycle. Isotherms are hyperbolas (PV = nRT). Adiabats are steeper curves (PV&#x02B3; = const).' },
+  { id:'TS', name:'T–S', desc:'temperature-entropy', title:'T–S diagram', sub:'temperature vs. entropy — heat = enclosed area', xl:'Entropy S (J/K)', yl:'Temperature T (K)', info:'<strong>T–S diagram:</strong> The most elegant view — the Carnot cycle is a perfect <strong>rectangle</strong>! Top and bottom sides are the isotherms. Vertical sides are isentropic processes (&#916;S = 0). Enclosed area = net work = Q&#x2095; &#8722; Q&#x1D04;.' },
+  { id:'HS', name:'H–S', desc:'Mollier diagram', title:'H–S diagram (Mollier)', sub:'enthalpy vs. entropy — standard in steam engineering', xl:'Entropy S (J/K)', yl:'Enthalpy H (J)', info:'<strong>H–S (Mollier) diagram:</strong> Essential in steam turbine and refrigeration design. Isentropic processes are vertical lines. The slope at any point = temperature T (since dH = T·dS at const pressure).' },
+  { id:'PT', name:'P–T', desc:'pressure-temperature', title:'P–T diagram', sub:'pressure vs. temperature — phase diagram context', xl:'Pressure P (Pa)', yl:'Temperature T (K)', info:'<strong>P–T diagram:</strong> Isothermal processes appear as vertical lines (T = const). Adiabats trace curved paths between T&#x2095; and T&#x1D04;. This view is closely related to phase diagrams where you can read off phase boundaries.' },
+  { id:'PH', name:'P–H', desc:'pressure-enthalpy', title:'P–H diagram', sub:'pressure vs. enthalpy — standard in refrigeration', xl:'Enthalpy H (J)', yl:'Pressure P (Pa)', info:'<strong>P–H diagram:</strong> The workhorse diagram for refrigeration and heat pump engineers. Horizontal = isobaric. Vertical = isenthalpic. Compressor work and heat exchanger duties are directly readable as horizontal distances.' },
+  { id:'TV', name:'T–V', desc:'temperature-volume', title:'T–V diagram', sub:'temperature vs. volume — ideal gas behavior', xl:'Volume V (m³)', yl:'Temperature T (K)', info:'<strong>T–V diagram:</strong> Isothermal processes are horizontal lines (T = const). Adiabats follow T·V^(&#947;&#8722;1) = const, giving upward-sloping curves. For an ideal gas, PV = nRT is directly visible as the constraint linking these two axes.' },
+  { id:'SV', name:'S–V', desc:'entropy-volume', title:'S–V diagram', sub:'entropy vs. volume — adiabats as vertical lines', xl:'Volume V (m³)', yl:'Entropy S (J/K)', info:'<strong>S–V diagram:</strong> Isentropic processes are perfectly <strong>vertical lines</strong> (S = const, V changes). Isothermal processes follow S = S₀ + nR·ln(V/V₀). The cycle forms a trapezoid.' },
+  { id:'SP', name:'S–P', desc:'entropy-pressure', title:'S–P diagram', sub:'entropy vs. pressure — isentropic = vertical', xl:'Pressure P (Pa)', yl:'Entropy S (J/K)', info:'<strong>S–P diagram:</strong> Isentropic processes are vertical (S = const). Isotherms are horizontal lines. Very similar structure to the T–S diagram but with pressure on the x-axis instead of temperature. Used in gas turbine analysis.' },
+  { id:'UV', name:'U–V', desc:'internal energy-volume', title:'U–V diagram', sub:'internal energy vs. volume — first law geometry', xl:'Volume V (m³)', yl:'Internal Energy U (J)', info:'<strong>U–V diagram:</strong> For an ideal gas, U = nC&#x1D65;T, so isotherms are horizontal lines (U = const). Adiabats follow U = U₀ &#8722; &#x222B;P dV (first law, Q=0). Shows directly how internal energy changes with expansion and compression.' },
+  { id:'HT', name:'H–T', desc:'enthalpy-temperature', title:'H–T diagram', sub:'enthalpy vs. temperature — Cp = slope', xl:'Temperature T (K)', yl:'Enthalpy H (J)', info:'<strong>H–T diagram:</strong> For an ideal gas H = nC&#x1D56;T, so dH/dT = nC&#x1D56;. The slope of any process line equals nC&#x1D56;. Isothermal processes are vertical. Useful for visualising heat capacity and how total enthalpy content changes through the cycle.' },
+  { id:'UP', name:'U–P', desc:'internal energy-pressure', title:'U–P diagram', sub:'internal energy vs. pressure', xl:'Pressure P (Pa)', yl:'Internal Energy U (J)', info:'<strong>U–P diagram:</strong> For an ideal gas, U = nC&#x1D65;T and PV = nRT, so U = (C&#x1D65;/R)·PV. Isotherms appear as lines where U·P is related through volume. Adiabats follow power-law curves. Less common but useful in high-pressure thermodynamics.' },
+  { id:'GS', name:'G–S', desc:'Gibbs energy-entropy', title:'G–S diagram', sub:'Gibbs free energy vs. entropy', xl:'Entropy S (J/K)', yl:'Gibbs Energy G (J)', info:'<strong>G–S diagram:</strong> G = H &#8722; TS is the Gibbs free energy — the maximum useful work extractable at constant T and P. Slope dG/dS = &#8722;T along isotherms, so the slope encodes temperature directly. Sign of G predicts spontaneity.' },
+  { id:'AS', name:'A–S', desc:'Helmholtz energy-entropy', title:'A–S diagram', sub:'Helmholtz free energy vs. entropy', xl:'Entropy S (J/K)', yl:'Helmholtz Energy A (J)', info:'<strong>A–S diagram:</strong> A = U &#8722; TS is the Helmholtz free energy — the maximum work at constant T and V. dA = &#8722;S·dT &#8722; P·dV, so slope along an isotherm = &#8722;T. Common in statistical mechanics and materials science contexts.' },
+  { id:'HV', name:'H–V', desc:'enthalpy-volume', title:'H–V diagram', sub:'enthalpy vs. volume', xl:'Volume V (m³)', yl:'Enthalpy H (J)', info:'<strong>H–V diagram:</strong> For an ideal gas H = nC&#x1D56;T, so isotherms are horizontal lines (H = const). Adiabats trace curved paths connecting T&#x2095; and T&#x1D04;. Shows how total heat content relates to the volume occupied by the working gas.' },
+  { id:'GH', name:'G–H', desc:'Gibbs energy-enthalpy', title:'G–H diagram', sub:'Gibbs free energy vs. enthalpy — G = H − TS', xl:'Enthalpy H (J)', yl:'Gibbs Energy G (J)', info:'<strong>G–H diagram:</strong> Since G = H &#8722; TS, a line of slope = 1 represents G = H (zero entropy contribution). The gap between the diagonal and the actual curve = TS, the entropic contribution. Isotherms appear as straight lines with slope 1.' },
+];
+
+const PROC_COLORS = ['#e74c3c','#27ae60','#2980b9','#8e44ad'];
+const R = 8.314, n = 1;
+let cur = 'PV', myChart = null;
+
+function vals() {
+  return {
+    TH: +document.getElementById('TH').value,
+    TC: +document.getElementById('TC').value,
+    ga: +document.getElementById('GA').value
+  };
+}
+
+function states(TH, TC, ga) {
+  const Cv = R/(ga-1), Cp = ga*Cv;
+  const V1=1, V2=2.2;
+  const P1=n*R*TH/V1, P2=n*R*TH/V2;
+  const rat = Math.pow(TH/TC, 1/(ga-1));
+  const V3=V2*rat, V4=V1*rat;
+  const P3=n*R*TC/V3, P4=n*R*TC/V4;
+  const S1=0, S2=n*R*Math.log(V2/V1), S3=S2, S4=0;
+  function mk(V,P,T,S) {
+    const U=n*Cv*T, H=n*Cp*T, G=H-T*S, A=U-T*S;
+    return {V,P,T,S,U,H,G,A};
+  }
+  return [mk(V1,P1,TH,S1),mk(V2,P2,TH,S2),mk(V3,P3,TC,S3),mk(V4,P4,TC,S4)];
+}
+
+function lerp(a,b,t){return a+(b-a)*t;}
+
+function segs(axId, sts, TH, TC, ga) {
+  const [s1,s2,s3,s4]=sts;
+  const Cv=R/(ga-1), Cp=ga*Cv;
+  const N=80;
+  function iso(sa,sb,T) {
+    const pts=[];
+    for(let i=0;i<=N;i++) {
+      const t=i/N, V=lerp(sa.V,sb.V,t), P=n*R*T/V;
+      const S=sa.S+n*R*Math.log(V/sa.V);
+      const U=n*Cv*T, H=n*Cp*T, G=H-T*S, A=U-T*S;
+      pts.push({V,P,T,S,U,H,G,A});
+    }
+    return pts;
+  }
+  function adi(sa,sb) {
+    const pts=[];
+    for(let i=0;i<=N;i++) {
+      const t=i/N, V=lerp(sa.V,sb.V,t);
+      const P=sa.P*Math.pow(sa.V/V,ga), T=P*V/(n*R);
+      const S=sa.S, U=n*Cv*T, H=n*Cp*T, G=H-T*S, A=U-T*S;
+      pts.push({V,P,T,S,U,H,G,A});
+    }
+    return pts;
+  }
+  const raw=[iso(s1,s2,TH), adi(s2,s3), iso(s3,s4,TC), adi(s4,s1)];
+  function xy(p) {
+    switch(axId) {
+      case 'PV': return {x:p.V, y:p.P};
+      case 'TS': return {x:p.S, y:p.T};
+      case 'HS': return {x:p.S, y:p.H};
+      case 'PT': return {x:p.P, y:p.T};
+      case 'PH': return {x:p.H, y:p.P};
+      case 'TV': return {x:p.V, y:p.T};
+      case 'SV': return {x:p.V, y:p.S};
+      case 'SP': return {x:p.P, y:p.S};
+      case 'UV': return {x:p.V, y:p.U};
+      case 'HT': return {x:p.T, y:p.H};
+      case 'UP': return {x:p.P, y:p.U};
+      case 'GS': return {x:p.S, y:p.G};
+      case 'AS': return {x:p.S, y:p.A};
+      case 'HV': return {x:p.V, y:p.H};
+      case 'GH': return {x:p.H, y:p.G};
+    }
+  }
+  return raw.map(seg => seg.map(xy));
+}
+
+function fmt(v) {
+  const a=Math.abs(v);
+  if(a>=1e6) return (v/1e6).toFixed(2)+'M';
+  if(a>=1e3) return (v/1e3).toFixed(2)+'k';
+  return v.toFixed(3);
+}
+
+function draw() {
+  const {TH,TC,ga} = vals();
+  const warn = document.getElementById('warn');
+  if(TH <= TC+20) { warn.classList.add('show'); return; }
+  warn.classList.remove('show');
+
+  const eta = 1-TC/TH;
+  document.getElementById('s-eta').textContent = (eta*100).toFixed(2)+'%';
+  document.getElementById('s-cop').textContent = (TH/(TH-TC)).toFixed(3);
+  document.getElementById('s-copr').textContent = (TC/(TH-TC)).toFixed(3);
+
+  const st = states(TH,TC,ga);
+  const sg = segs(cur, st, TH, TC, ga);
+  const ax = AXES.find(a=>a.id===cur);
+  const lbl = ['1→2 isothermal exp.','2→3 isentropic exp.','3→4 isothermal comp.','4→1 isentropic comp.'];
+  const dashes = [[],[6,4],[],[6,4]];
+
+  const datasets = sg.map((pts,i) => ({
+    label: lbl[i],
+    data: pts,
+    borderColor: PROC_COLORS[i],
+    backgroundColor: 'transparent',
+    borderWidth: 2.5,
+    borderDash: dashes[i],
+    pointRadius: 0,
+    showLine: true,
+    tension: 0,
+  }));
+
+  const stateLabels = ['1','2','3','4'];
+  const statePts = [sg[0][0], sg[0][sg[0].length-1], sg[2][0], sg[2][sg[2].length-1]];
+  datasets.push({
+    label: 'states',
+    data: statePts,
+    borderColor: '#1a1a1a',
+    backgroundColor: '#ffb6c1',
+    pointRadius: 6,
+    pointStyle: 'circle',
+    showLine: false,
+    borderWidth: 2,
+  });
+
+  const cfg = {
+    type: 'scatter',
+    data: { datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 200 },
+      layout: { padding: 10 },
+      scales: {
+        x: {
+          title: { display: true, text: ax.xl, color:'#888', font:{size:11} },
+          ticks: { color:'#888', maxTicksLimit:6, callback: v=>fmt(v), font:{size:10} },
+          grid: { color:'#f0e0e8' },
+          border: { color:'#ddd' },
+        },
+        y: {
+          title: { display: true, text: ax.yl, color:'#888', font:{size:11} },
+          ticks: { color:'#888', maxTicksLimit:6, callback: v=>fmt(v), font:{size:10} },
+          grid: { color:'#f0e0e8' },
+          border: { color:'#ddd' },
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#fff',
+          borderColor: '#ffb6c1',
+          borderWidth: 2,
+          titleColor: '#1a1a1a',
+          bodyColor: '#888',
+          callbacks: { label: ctx=>`(${fmt(ctx.raw.x)}, ${fmt(ctx.raw.y)})` }
+        }
+      }
+    }
+  };
+
+  if(myChart) myChart.destroy();
+  myChart = new Chart(document.getElementById('mainChart'), cfg);
+}
+
+function setAx(id) {
+  cur = id;
+  document.querySelectorAll('.ax-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ab-'+id).classList.add('active');
+  const ax = AXES.find(a=>a.id===id);
+  document.getElementById('chart-title').textContent = ax.title;
+  document.getElementById('chart-sub').textContent = ax.sub;
+  document.getElementById('axis-info').innerHTML = ax.info;
+  draw();
+}
+
+const grid = document.getElementById('axes-grid');
+AXES.forEach(ax => {
+  const b = document.createElement('button');
+  b.className = 'ax-btn' + (ax.id==='PV'?' active':'');
+  b.id = 'ab-'+ax.id;
+  b.innerHTML = `<span class="ax-name">${ax.name}</span><span class="ax-desc">${ax.desc}</span>`;
+  b.onclick = ()=>setAx(ax.id);
+  grid.appendChild(b);
+});
+
+document.getElementById('axis-info').innerHTML = AXES[0].info;
+
+document.getElementById('TH').addEventListener('input', function(){ document.getElementById('TH-v').textContent=this.value+' K'; draw(); });
+document.getElementById('TC').addEventListener('input', function(){ document.getElementById('TC-v').textContent=this.value+' K'; draw(); });
+document.getElementById('GA').addEventListener('input', function(){ document.getElementById('GA-v').textContent=parseFloat(this.value).toFixed(2); draw(); });
+
+draw();
+</script>
+</body>
+</html>
